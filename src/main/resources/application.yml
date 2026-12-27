@@ -1,0 +1,37 @@
+server:
+  port: 8082
+  error:
+    include-stacktrace: never                  # jamais de trace Java dans une réponse HTTP
+    include-message: never                     # les messages sont gérés par GlobalExceptionHandler
+
+spring:
+  application:
+    name: order-service
+
+  # --- Secrets : lus dans le fichier .env à la racine du projet (non versionné) ---
+  config:
+    import: optional:file:../.env[.properties],optional:file:.env[.properties]
+
+  # --- Base de données propre au service (conteneur order-db) ---
+  datasource:
+    url: jdbc:mysql://localhost:3308/order_db
+    username: ${ORDER_DB_USER:order_user}                 # utilisateur dédié, plus jamais root
+    password: ${ORDER_DB_PASSWORD:root}
+  jpa:
+    hibernate:
+      ddl-auto: update
+    show-sql: true
+
+  # --- Kafka : ce service est PRODUCER ---
+  kafka:
+    bootstrap-servers: localhost:9092
+    producer:
+      key-serializer: org.apache.kafka.common.serialization.StringSerializer
+      value-serializer: org.springframework.kafka.support.serializer.JsonSerializer
+      acks: all                                # le broker confirme l'écriture avant de répondre
+      properties:
+        spring.json.add.type.headers: false    # pas de nom de classe Java dans le message
+
+app:
+  kafka:
+    topic-orders: order-events
