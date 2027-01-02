@@ -22,7 +22,7 @@ spring:
       ddl-auto: update
     show-sql: true
 
-  # --- Kafka : ce service est PRODUCER ---
+  # --- Kafka : ce service est PRODUCER (order-events) et CONSUMER (stock-events) ---
   kafka:
     bootstrap-servers: localhost:9092
     producer:
@@ -31,7 +31,17 @@ spring:
       acks: all                                # le broker confirme l'écriture avant de répondre
       properties:
         spring.json.add.type.headers: false    # pas de nom de classe Java dans le message
+    consumer:
+      group-id: order-service
+      auto-offset-reset: earliest
+      key-deserializer: org.apache.kafka.common.serialization.StringDeserializer
+      value-deserializer: org.springframework.kafka.support.serializer.ErrorHandlingDeserializer
+      properties:
+        spring.deserializer.value.delegate.class: org.springframework.kafka.support.serializer.JsonDeserializer
+        spring.json.value.default.type: com.beedigital.order.event.StockCheckedEvent
+        spring.json.trusted.packages: "com.beedigital.*"
 
 app:
   kafka:
-    topic-orders: order-events
+    topic-orders: order-events                 # écrit : commandes créées
+    topic-stock: stock-events                  # lu    : réponses de product-service

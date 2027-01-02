@@ -27,6 +27,10 @@ public class Order {
 
     private LocalDateTime createdAt;
 
+    // Raison du rejet renvoyée par product-service (null si la commande n'est pas rejetée)
+    @Column(length = 255)
+    private String rejectionReason;
+
     public Order() {
     }
 
@@ -47,4 +51,7 @@ public class Order {
 
     public LocalDateTime getCreatedAt() { return createdAt; }
     public void setCreatedAt(LocalDateTime createdAt) { this.createdAt = createdAt; }
+
+    public String getRejectionReason() { return rejectionReason; }
+    public void setRejectionReason(String rejectionReason) { this.rejectionReason = rejectionReason; }
 }

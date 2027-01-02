@@ -1,8 +1,9 @@
 package com.beedigital.order.entity;
 
 // Cycle de vie d'une commande.
-// TP1 : toutes les commandes restent PENDING.
-// TP3 : product-service répondra et la commande passera à CONFIRMED ou REJECTED.
+// PENDING   : commande enregistrée, en attente de la réponse de product-service
+// CONFIRMED : stock réservé par product-service
+// REJECTED  : stock insuffisant ou produit introuvable
 public enum OrderStatus {
     PENDING,
     CONFIRMED,
